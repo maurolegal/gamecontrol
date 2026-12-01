@@ -57,7 +57,7 @@ export async function recargarReservas() {
   try {
     const desde = new Date(Date.now() - 60 * 60 * 1000); // última hora (por la tolerancia)
     const hasta = new Date(Date.now() + HORIZONTE_DIAS * 24 * 60 * 60 * 1000);
-    state.reservas = await listarReservas({ desde, hasta, estados: ['pendiente'] });
+    state.reservas = await listarReservas({ desde, hasta, estados: ['pendiente', 'por_confirmar'] });
     state.disponible = true;
   } catch (e) {
     if (String(e.message).includes('020_reservas') || String(e.message).includes('reservas')) {
@@ -145,7 +145,7 @@ export function useReservasProximas() {
   const porEstacion = useMemo(() => {
     const mapa = new Map();
     for (const r of snap.reservas) {
-      if (r.estado !== 'pendiente') continue;
+      if (r.estado !== 'pendiente' && r.estado !== 'por_confirmar') continue;
       const k = claveEstacion(r.salaId, r.estacion);
       if (!mapa.has(k)) mapa.set(k, []);
       mapa.get(k).push(r);

@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Phone, Pencil, UserCheck, UserX,
-  CircleX, List, LayoutGrid, RefreshCw, Wallet, StickyNote,
+  CircleX, List, LayoutGrid, RefreshCw, Wallet, StickyNote, MapPinCheck, Crown,
 } from 'lucide-react';
 import { useSalas } from '../hooks/useSalas';
 import { useReservasProximas } from '../hooks/useReservas';
@@ -30,7 +30,10 @@ import {
   fechaLocalISO,
   claveEstacion,
   textoFaltante,
+  requiereLlegada,
+  registrarLlegadaReserva,
 } from '../lib/reservasService';
+import { recargarReservas } from '../hooks/useReservas';
 
 const FILTROS_ESTADO = [
   { value: 'todas', label: 'Todas' },
@@ -106,6 +109,11 @@ function TarjetaReserva({ reserva, sala, ahora, ocupada, onLlego, onNoLlego, onE
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-semibold text-white truncate">{reserva.cliente}</p>
             <EstadoBadge estado={reserva.estado} />
+            {reserva.origen === 'club' && (
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                <Crown size={9} /> Club
+              </span>
+            )}
           </div>
           <p className="text-[11px] text-gray-400 truncate">
             {reserva.estacion} · {sala?.nombre ?? 'Sala'}
@@ -131,6 +139,19 @@ function TarjetaReserva({ reserva, sala, ahora, ocupada, onLlego, onNoLlego, onE
               </span>
             )}
           </div>
+          {requiereLlegada(reserva) && (
+            <p className="text-[11px] text-amber-300 mt-0.5">
+              Sin anticipo: debe estar en el local antes de las {formatHora(reserva.limiteLlegada)} o se libera.
+            </p>
+          )}
+          {reserva.estado === 'pendiente' && reserva.checkinAt && (
+            <p className="text-[11px] text-[#00D656] mt-0.5">Llegó a las {formatHora(reserva.checkinAt)}</p>
+          )}
+          {reserva.estado === 'por_confirmar' && (
+            <p className="text-[11px] text-amber-300 mt-0.5">
+              Anticipo por confirmar{reserva.anticipoReferencia ? ` (Ref: ${reserva.anticipoReferencia})` : ''}: revísalo en Club de clientes → Pendientes.
+            </p>
+          )}
           {reserva.motivoCancelacion && (
             <p className="text-[10px] text-gray-500 mt-0.5">Motivo: {reserva.motivoCancelacion}</p>
           )}
@@ -139,6 +160,18 @@ function TarjetaReserva({ reserva, sala, ahora, ocupada, onLlego, onNoLlego, onE
 
       {(pendiente || recuperable) && (
         <div className="flex gap-1.5 flex-wrap">
+          {requiereLlegada(reserva) && (
+            <button
+              type="button"
+              onClick={async () => {
+                try { await registrarLlegadaReserva(reserva.id); await recargarReservas(); } catch (e) { window.alert(e.message); }
+              }}
+              title="Llegó a tiempo pero aún no juega: la reserva se mantiene"
+              className="h-8 px-3 rounded-lg bg-white/5 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1"
+            >
+              <MapPinCheck size={13} /> Está aquí
+            </button>
+          )}
           {(enVentana || recuperable || (pendiente && m <= 60)) && (
             <button
               type="button"

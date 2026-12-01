@@ -26,6 +26,8 @@ const Ajustes = lazy(() => import('./pages/Ajustes'));
 const Clientes = lazy(() => import('./pages/Clientes'));
 const Chats = lazy(() => import('./pages/Chats'));
 const Reservas = lazy(() => import('./pages/Reservas'));
+const Club = lazy(() => import('./pages/Club'));
+const ClubPublico = lazy(() => import('./pages/ClubPublico'));
 const CierreTurno = lazy(() => import('./pages/CierreTurno'));
 const AuditoriaCierres = lazy(() => import('./pages/AuditoriaCierres'));
 
@@ -93,6 +95,7 @@ export default function App() {
         <Route path="/landing" element={<Landing />} />
         <Route path="/tv"         element={<TVDisplay />} />
         <Route path="/event-live"  element={<EventLive />} />
+        <Route path="/c/:slug"     element={<ClubPublico />} />
 
         {/* Console separada de Platform */}
         <Route path="/platform/*" element={<PrivateRoute><PlatformRoute><PlatformLayout /></PlatformRoute></PrivateRoute>} />
@@ -108,6 +111,7 @@ export default function App() {
                   <Route path="/"          element={<Dashboard />} />
                   <Route path="/salas"     element={<ProtectedRoute modulo="salas"><CommandCenter /></ProtectedRoute>} />
                   <Route path="/reservas"  element={<ProtectedRoute modulo="reservas"><Reservas /></ProtectedRoute>} />
+                  <Route path="/club"      element={<ProtectedRoute modulo="club"><Club /></ProtectedRoute>} />
                   <Route path="/ventas"    element={<ProtectedRoute modulo="ventas"><Ventas /></ProtectedRoute>} />
                   <Route path="/gastos"    element={<ProtectedRoute modulo="gastos"><Gastos /></ProtectedRoute>} />
                   <Route path="/stock"     element={<ProtectedRoute modulo="stock"><Stock /></ProtectedRoute>} />

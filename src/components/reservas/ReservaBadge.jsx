@@ -6,9 +6,13 @@
 //   con acciones Llegó / No llegó (si se pasan los handlers).
 // ===================================================================
 
-import { memo } from 'react';
-import { CalendarClock, UserCheck, UserX } from 'lucide-react';
-import { estaEnVentana, minutosParaReserva, formatHora, formatFechaCorta, textoFaltante, TOLERANCIA_MIN } from '../../lib/reservasService';
+import { memo, useState } from 'react';
+import { CalendarClock, UserCheck, UserX, MapPinCheck } from 'lucide-react';
+import {
+  estaEnVentana, minutosParaReserva, formatHora, formatFechaCorta, textoFaltante, TOLERANCIA_MIN,
+  requiereLlegada, minutosParaLimite, registrarLlegadaReserva,
+} from '../../lib/reservasService';
+import { recargarReservas } from '../../hooks/useReservas';
 import { formatCOP } from '../../lib/formatCurrency';
 
 const HORIZONTE_MIN = 180;
@@ -28,9 +32,32 @@ function textoTiempo(m) {
 }
 
 function ReservaBadge({ reserva, ahora = Date.now(), compacto = false, onLlego, onNoLlego }) {
+  const [registrando, setRegistrando] = useState(false);
   if (!reserva) return null;
   const enVentana = estaEnVentana(reserva, ahora);
   const m = minutosParaReserva(reserva, ahora);
+  const llegadaPrevia = requiereLlegada(reserva);
+  const porConfirmar = reserva.estado === 'por_confirmar';
+
+  async function registrarLlegada(e) {
+    e.stopPropagation();
+    setRegistrando(true);
+    try {
+      await registrarLlegadaReserva(reserva.id);
+      await recargarReservas();
+    } catch (err) {
+      window.alert(err.message);
+    } finally {
+      setRegistrando(false);
+    }
+  }
+
+  let detalle = enVentana ? `${formatHora(reserva.fechaHora)} · ${textoTiempo(m)}` : textoTiempo(m);
+  if (porConfirmar) detalle = `${textoTiempo(m)} · pago por confirmar (Club)`;
+  else if (llegadaPrevia) {
+    const ml = minutosParaLimite(reserva, ahora);
+    detalle = `Club: debe llegar antes de las ${formatHora(reserva.limiteLlegada)}` + (ml >= 0 ? ` · ${textoFaltante(ml)}` : '');
+  }
 
   if (compacto) {
     return (
@@ -64,9 +91,7 @@ function ReservaBadge({ reserva, ahora = Date.now(), compacto = false, onLlego, 
           </span>
         )}
       </div>
-      <div className="text-[10px] text-amber-300/70 mt-0.5">
-        {enVentana ? `${formatHora(reserva.fechaHora)} · ${textoTiempo(m)}` : textoTiempo(m)}
-      </div>
+      <div className="text-[10px] text-amber-300/70 mt-0.5">{detalle}</div>
       {enVentana && (onLlego || onNoLlego) && (
         <div className="flex gap-1.5 mt-1.5">
           {onLlego && (
@@ -76,6 +101,17 @@ function ReservaBadge({ reserva, ahora = Date.now(), compacto = false, onLlego, 
               className="flex-1 h-7 rounded-md bg-amber-500 hover:bg-amber-400 text-black text-[10px] font-bold flex items-center justify-center gap-1"
             >
               <UserCheck size={12} /> Llegó
+            </button>
+          )}
+          {llegadaPrevia && (
+            <button
+              type="button"
+              onClick={registrarLlegada}
+              disabled={registrando}
+              title="Llegó a tiempo pero aún no juega: la reserva se mantiene"
+              className="flex-1 h-7 rounded-md bg-white/5 border border-amber-500/40 hover:bg-amber-500/10 text-amber-300 text-[10px] font-bold flex items-center justify-center gap-1 disabled:opacity-50"
+            >
+              <MapPinCheck size={12} /> Está aquí
             </button>
           )}
           {onNoLlego && (

@@ -18,6 +18,7 @@ import {
   Building2,
   MessageCircle,
   CalendarDays,
+  Crown,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { usePermisos } from '../../hooks/usePermisos';
@@ -43,6 +44,7 @@ const COLOR_MODULO = {
   stock:            '#4D8DFF', // azul
   cierre_turno:     '#EAB308', // amarillo
   clientes:         '#A855F7', // violeta
+  club:             '#F59E0B', // ámbar
   chats:            '#25D366', // verde WhatsApp
   reportes:         '#06B6D4', // cyan
   auditoria_cierres:'#EF4B5F', // rojo suave
@@ -71,6 +73,7 @@ const GRUPOS = [
     titulo: 'Gestión',
     items: [
       { to: '/clientes',          label: 'Clientes',          Icon: UserCheck,   modulo: 'clientes' },
+      { to: '/club',              label: 'Club de clientes',  Icon: Crown,       modulo: 'club' },
       { to: '/chats',             label: 'Chats WhatsApp',    Icon: MessageCircle, modulo: 'chats' },
       { to: '/reportes',          label: 'Reportes',          Icon: BarChart2,   modulo: 'reportes' },
       { to: '/auditoria-cierres', label: 'Auditoría Cierres', Icon: ShieldAlert, modulo: 'auditoria_cierres' },
